@@ -63,7 +63,7 @@ uint32_t crc_ccitt32 (uint8_t *data, uint32_t length, uint32_t initial_value, ui
     return crc ^ final_xor;
 }
 
-uint8_t verify_checksum(uint8_t *data, uint32_t length) {
+bool verify_checksum(uint8_t *data, uint32_t length) {
     uint32_t calculated = crc_ccitt32(data, length - 4, 0, 0);
     uint32_t read = 0;
     memcpy(&read, data + (length - 4), 4);

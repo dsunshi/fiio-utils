@@ -81,7 +81,7 @@ void extract(char *fin) {
     }
 
     if (recognized != 0) {
-        if (verify_checksum(firmware, length) != 0) {
+        if (verify_checksum(firmware, length) != false) {
             printf("[INFO]: Detected valid checksum\n");
         } else {
             fprintf(stderr, "[ERROR]: Invalid checksum\n");
