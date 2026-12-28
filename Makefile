@@ -3,7 +3,9 @@ CC        = gcc
 C_FLAGS   = -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wformat=2
 BUILD_DIR = out
 
-$(BUILD_DIR)/main: src/main.c
+all: $(BUILD_DIR)/main
+
+$(BUILD_DIR)/main: src/main.c | $(BUILD_DIR)
 	$(CC) -o $@ $< $(C_FLAGS) 
 
 $(BUILD_DIR):
