@@ -14,7 +14,7 @@
 *     Reverse : False                                                         *
 *                                                                             *
 ******************************************************************************/
-static unsigned int crctable[256] =
+static uint32_t crctable[256] =
 {
     0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50A5, 0x60C6, 0x70E7,
     0x8108, 0x9129, 0xA14A, 0xB16B, 0xC18C, 0xD1AD, 0xE1CE, 0xF1EF,
@@ -51,10 +51,10 @@ static unsigned int crctable[256] =
 };
 
 /* Modified CRC16-AUTOSAR, CRC-16/CCIT-FALSE so that the internal CRC is a 32-bit variable */
-unsigned int crc_ccitt32 (unsigned char *data, unsigned int length, unsigned short initial_value, unsigned short final_xor)
+uint32_t crc_ccitt32 (uint8_t *data, uint32_t length, uint16_t initial_value, uint16_t final_xor)
 {
-    unsigned int  i;
-    unsigned int crc = initial_value;
+    uint32_t i;
+    uint32_t crc = initial_value;
 
     for (i = 0; i < length; i++)
     {
@@ -64,10 +64,10 @@ unsigned int crc_ccitt32 (unsigned char *data, unsigned int length, unsigned sho
     return crc ^ final_xor;
 }
 
-unsigned char verify_checksum(unsigned char *data, unsigned int length) {
-    unsigned int calculated = crc_ccitt32(data, length - 4, 0, 0);
-    /* unsigned int read = (data[length - 1] << 24) | (data[length - 2] << 16) | (data[length - 3] << 8) | (data[length - 4] << 0); */
-    unsigned int read = 0;
+uint8_t verify_checksum(uint8_t *data, uint32_t length) {
+    uint32_t calculated = crc_ccitt32(data, length - 4, 0, 0);
+    /* uint32_t read = (data[length - 1] << 24) | (data[length - 2] << 16) | (data[length - 3] << 8) | (data[length - 4] << 0); */
+    uint32_t read = 0;
     memcpy(&read, data + (length - 4), 4);
 
     return (read == calculated);

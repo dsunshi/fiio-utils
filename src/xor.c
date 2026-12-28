@@ -2,7 +2,7 @@
 #include "xor.h"
 
 /* LSB of prime numbers less than 1024 */
-static unsigned char xortable[172] =
+static uint8_t xortable[172] =
 {
     0x02, 0x03, 0x05, 0x07, 0x0B, 0x0D, 0x11, 0x13,
     0x17, 0x1D, 0x1F, 0x25, 0x29, 0x2B, 0x2F, 0x35,
@@ -28,8 +28,8 @@ static unsigned char xortable[172] =
     0xF1, 0xF5, 0xFB, 0xFD
 };
 
-void xor(unsigned char *src, unsigned char *dst, unsigned int length) {
-    for (unsigned int i = 0; i < length; i++) {
+void xor(uint8_t *src, uint8_t *dst, uint32_t length) {
+    for (uint32_t i = 0; i < length; i++) {
         dst[i] = src[i] ^ xortable[i % 172]; 
     }
 }

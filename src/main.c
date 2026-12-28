@@ -1,5 +1,7 @@
 
 #include "stdio.h"
+#include "stdint.h"
+#include "inttypes.h"
 #include "errno.h"
 #include "stdlib.h"
 #include "string.h"
@@ -14,10 +16,10 @@
 
 char filename[PATH_SIZE];
 
-unsigned char * file_as_bytes(char *fin, unsigned int *len);
+uint8_t * file_as_bytes(char *fin, uint32_t *len);
 
-unsigned char * file_as_bytes(char *fin, unsigned int *len) {
-    unsigned char *buffer = NULL;
+uint8_t * file_as_bytes(char *fin, uint32_t *len) {
+    uint8_t *buffer = NULL;
     FILE *f = fopen(fin, "rb");
 
     if (f == NULL) {
@@ -29,10 +31,10 @@ unsigned char * file_as_bytes(char *fin, unsigned int *len) {
         }
     } else {
         fseek(f, 0, SEEK_END);
-        *len = (unsigned int) ftell(f);
+        *len = (uint32_t) ftell(f);
         rewind(f);
 
-        buffer = (unsigned char *) malloc(*len * sizeof(unsigned char));
+        buffer = (uint8_t *) malloc(*len * sizeof(uint8_t));
 
         if (buffer == NULL) {
             *len = 0;
@@ -60,10 +62,10 @@ Known Fiio X5 II values:
 | 2.1     | 0xFD759C32 |
 */
 void extract(char *fin) {
-    unsigned char recognized = 1;
-    unsigned int length = 0;
-    unsigned char *firmware = file_as_bytes(fin, &length);
-    unsigned int num_files = 0;
+    uint8_t recognized = 1;
+    uint32_t length = 0;
+    uint8_t *firmware = file_as_bytes(fin, &length);
+    uint32_t num_files = 0;
 
     // TODO check that len is long enough
     if (strncmp((char *) firmware, "SFHI", 4) == 0) {
@@ -92,22 +94,22 @@ void extract(char *fin) {
 
     memcpy(&num_files, firmware + FILE_COUNT_OFFSET, 4);
     
-    for (unsigned int i = 0; i < num_files; i++) {
+    for (uint32_t i = 0; i < num_files; i++) {
         char *entry = (char *) (firmware + (FILE_TABLE_OFFSET + i * BYTES_PER_FILE));
-        unsigned int sector = 0;
-        unsigned int size   = 0;
+        uint32_t sector = 0;
+        uint32_t size   = 0;
 
         strncpy(filename, entry, PATH_SIZE);
         memcpy(&sector,   entry + PATH_SIZE,     4);
         memcpy(&size,     entry + PATH_SIZE + 4, 4);
 
         if (strncmp(filename, "sys.bin", strlen("sys.bin")) == 0) {
-            unsigned char *sysbin = (firmware + (sector * SECTOR_SIZE));
-            unsigned char *buffer = (unsigned char *) malloc(size * sizeof(unsigned char));
+            uint8_t *sysbin = (firmware + (sector * SECTOR_SIZE));
+            uint8_t *buffer = (uint8_t *) malloc(size * sizeof(uint8_t));
 
             printf("[INFO]: Found sys.bin\n");
-            printf("[INFO]: Sector: 0x%04X\n", sector);
-            printf("[INFO]: Size:   0x%04X\n", size);
+            printf("[INFO]: Sector: 0x%04" PRIX32 "\n", sector);
+            printf("[INFO]: Size:   0x%04" PRIX32 "\n", size);
             
             xor(sysbin, buffer, size);
             FILE *fout;
