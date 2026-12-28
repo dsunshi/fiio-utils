@@ -72,15 +72,6 @@ uint8_t * file_as_bytes(char *fin, uint32_t *len) {
     return buffer;
 }
 
-/*
-Known Fiio X5 II values:
-
-| Version | Checksum   |
-|---------|------------|
-| 1.2     | 0x22570A12 |
-| 2.0     | 0xCBD79C9A |
-| 2.1     | 0xFD759C32 |
-*/
 int extract(char *fin) {
     uint32_t length = 0;
     uint8_t *firmware = file_as_bytes(fin, &length);
@@ -113,8 +104,9 @@ int extract(char *fin) {
 
     memcpy(&num_files, firmware + FILE_COUNT_OFFSET, 4);
 
-    /* Assumption is that the list of entries is valid,
-       however we sanity check so the code below does not explode.
+    /*
+       Assumption is that the list of entries is valid,
+       however we still sanity check so the code below does not explode.
      */
     if (num_files > ((length - (FILE_TABLE_OFFSET + 4)) / BYTES_PER_FILE)) {
         fprintf(stderr, "[ERROR]: Parse or file error\n");
@@ -179,26 +171,9 @@ int extract(char *fin) {
 }
 
 /*
-| Offset       | Contents                                           |
-|--------------|----------------------------------------------------|
-| 0x000        | 'SFHI'                                             |
-| 0x01c        | Number of files (4 bytes)                          |
-| 0x030        | Model, e.g. 'x5ii'                                 |
-| 0x800        | File table: 64 bytes per file                      |
-| ...          | File data; each file starts on a 512-byte boundary |
-| Last 4 bytes | Checksum                                           |
-*/
-
-/* | Offset | Size | Contents | */
-/* |---|---|---| */
-/* | `0x00` | 56 | File name and path, padded with zeros, using `\` between folders | */
-/* | `0x38` | 4 | Start position in 512-byte sectors | */
-/* | `0x3c` | 4 | Size in bytes | */
-/*
   Usage:
   extract FILE.fw <- returns SYS.bin
   merge   FILE.fw SYS.bin <- returns SYS.bin encoded into FILE *with updated checksum*
-  verify  FILE.fw <- Test the checksum
 */
 int main(int argc, char **argv) {
 
@@ -216,9 +191,6 @@ int main(int argc, char **argv) {
                 return -1;
             }
         } else if (strcmp("merge", argv[1]) == 0) {
-            fprintf(stderr, "Not implemented yet\n");
-            return -1;
-        } else if (strcmp("verify", argv[1]) == 0) {
             fprintf(stderr, "Not implemented yet\n");
             return -1;
         } else {
