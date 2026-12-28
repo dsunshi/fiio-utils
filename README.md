@@ -11,6 +11,19 @@ This project aims to provide tools that will allow users to create their own fir
 - [ ] Ability to create a valid `.fw` file from a custom `sys.bin`
 - [ ] Usability
 
+### Examples
+
+Currently the only supported feature is to extract a decoded `sys.bin`.
+```bash
+fiio-util extract FILE.fw
+```
+This will save `sys.bin` to the current working directory.
+
+*Note*: Before extracting `extract` will check:
+1. String "SFHI" is present in the initial bytes of the `.fw` file
+2. The string "x5ii" is also present
+3. The checksum of the `.fw` file is valid
+
 ## Building
 
 ### Prerequisites
