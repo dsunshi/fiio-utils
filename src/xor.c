@@ -1,4 +1,6 @@
 
+#import "xor.h"
+
 /* LSB of prime numbers less than 1024 */
 static unsigned char xortable[172] =
 {
@@ -25,5 +27,3 @@ static unsigned char xortable[172] =
     0xB3, 0xB9, 0xC7, 0xCB, 0xD1, 0xD7, 0xDF, 0xE5,
     0xF1, 0xF5, 0xFB, 0xFD
 };
-
-

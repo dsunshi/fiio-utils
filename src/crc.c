@@ -1,4 +1,6 @@
 
+#include "crc.h"
+
 /******************************************************************************
 *                                                                             *
 *  CRC LOOKUP TABLE                                                           *
@@ -59,4 +61,11 @@ unsigned int crc_ccitt32 (unsigned char *data, unsigned int length, unsigned sho
     }
     
     return crc ^ final_xor;
+}
+
+unsigned char verify_checksum(unsigned char *data, unsigned int length) {
+    unsigned int calculated = crc_ccitt32(data, length - 4, 0, 0);
+    unsigned int read = (data[length - 1] << 24) | (data[length - 2] << 16) | (data[length - 3] << 8) | (data[length - 4] << 0);
+
+    return (read == calculated);
 }

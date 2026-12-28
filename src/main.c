@@ -43,15 +43,34 @@ unsigned char * file_as_bytes(char *fin, unsigned int *len) {
 }
 
 void extract(char *fin) {
-    unsigned int len = 0;
-    unsigned char *firmware = file_as_bytes(fin, &len);
+    unsigned char recognized = 1;
+    unsigned int length = 0;
+    unsigned char *firmware = file_as_bytes(fin, &length);
 
+    // TODO check that len is long enough
     if (strncmp((char *) firmware, "SFHI", 4) == 0) {
         printf("[INFO]: Found SFHI header\n");
+    } else {
+        recognized = 0;
+    }
+
+    if (strncmp((char *) (firmware + 0x30), "x5ii", 4) == 0) {
+        printf("[INFO]: Detected Model: Fiio X5 II\n");
+    } else {
+        recognized = 0;
+    }
+
+    if (recognized != 0) {
+        if (verify_checksum(firmware, length) != 0) {
+            printf("[INFO]: Detected valid checksum\n");
+        }
+    } else {
+            fprintf(stderr, "[ERROR]: Unrecognized file\n");
     }
 
     free(firmware);
 }
+
 /*
   Usage:
   extract FILE.fw <- returns SYS.bin
