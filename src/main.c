@@ -43,30 +43,30 @@ uint8_t * file_as_bytes(char *fin, uint32_t *len) {
             }
         }
 
-        if (result == 0) {
+        if (result != 0) {
             fprintf(stderr, "Failed to read: %s\n", fin);
-            *len = 0;
-            return buffer;
-        }
+        } else {
+            buffer = (uint8_t *) malloc(*len * sizeof(uint8_t));
 
-        buffer = (uint8_t *) malloc(*len * sizeof(uint8_t));
-
-        if (buffer == NULL) {
-            *len = 0;
-            fprintf(stderr, "Failed to read: %s\n", fin);
-
-            if (errno != 0) {
-                fprintf(stderr, "[ERROR]: %d\n", errno);
-            }
-        }
-
-        size_t read = fread(buffer, 1, *len, f);
-        if (read != *len) {
-                fprintf(stderr, "[ERROR]: Failed to read file\n");
+            if (buffer == NULL) {
                 *len = 0;
-                buffer = NULL;
+                fprintf(stderr, "Failed to read: %s\n", fin);
+
+                if (errno != 0) {
+                    fprintf(stderr, "[ERROR]: %d\n", errno);
+                }
+            }
+
+            size_t read = fread(buffer, 1, *len, f);
+            if (read != *len) {
+                    fprintf(stderr, "[ERROR]: Failed to read file\n");
+                    *len = 0;
+                    free(buffer);
+                    buffer = NULL;
+            }
+
+            fclose(f);
         }
-        fclose(f);
     }
 
     return buffer;
@@ -164,8 +164,12 @@ int extract(char *fin) {
             } else {
                 fprintf(stderr, "[ERROR]: Failed to write sys.bin\n");
             }
+
+            free(buffer);
         }
     }
+
+    free(firmware);
 
     if (found_bin != false) {
         return 0;
