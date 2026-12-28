@@ -27,7 +27,7 @@ uint8_t * file_as_bytes(char *fin, uint32_t *len) {
         fprintf(stderr, "Failed to read: %s\n", fin);
 
         if (errno != 0) {
-            fprintf(stderr, "[ERROR]: %d", errno);
+            fprintf(stderr, "[ERROR]: %d\n", errno);
         }
     } else {
         fseek(f, 0, SEEK_END);
@@ -41,7 +41,7 @@ uint8_t * file_as_bytes(char *fin, uint32_t *len) {
             fprintf(stderr, "Failed to read: %s\n", fin);
 
             if (errno != 0) {
-                fprintf(stderr, "[ERROR]: %d", errno);
+                fprintf(stderr, "[ERROR]: %d\n", errno);
             }
         }
 
@@ -65,9 +65,10 @@ int extract(char *fin) {
     uint32_t length = 0;
     uint8_t *firmware = file_as_bytes(fin, &length);
     uint32_t num_files = 0;
+    bool found_bin = false;
 
     if ((firmware == NULL) || (length == 0) || (length < (FILE_TABLE_OFFSET + 4))) {
-        /* Failed to allocate or invalid length */
+        fprintf(stderr, "[ERROR]: Failed to open file: %s\n", fin);
         return -1;
     }
 
@@ -92,7 +93,14 @@ int extract(char *fin) {
 
     memcpy(&num_files, firmware + FILE_COUNT_OFFSET, 4);
 
-    /* Assumption is that the list of entries is valid */
+    /* Assumption is that the list of entries is valid,
+       however we sanity check so the code below does not explode.
+     */
+    if (num_files > ((length - (FILE_TABLE_OFFSET + 4)) / BYTES_PER_FILE)) {
+        fprintf(stderr, "[ERROR]: Parse or file error\n");
+        return -1;
+    }
+
     for (uint32_t i = 0; i < num_files; i++) {
         char *entry = (char *) (firmware + (FILE_TABLE_OFFSET + i * BYTES_PER_FILE));
         uint32_t sector = 0;
@@ -103,7 +111,7 @@ int extract(char *fin) {
         memcpy(&size,     entry + PATH_SIZE + 4, 4);
 
         if (strncmp(filename, "sys.bin", PATH_SIZE) == 0) {
-            uint64_t offset = sector * SECTOR_SIZE;
+            uint64_t offset = ((uint64_t) sector) * SECTOR_SIZE;
             if ((offset + size) > (length - 4)) {
                 fprintf(stderr, "[ERROR]: Failed to read sys.bin\n");
                 return -1;
@@ -128,12 +136,20 @@ int extract(char *fin) {
             printf("[INFO]: Size:   0x%04" PRIX32 "\n", size);
 
             xor(sysbin, buffer, size);
-            fwrite(buffer, size, 1, fout);
+            size_t written = fwrite(buffer, size, 1, fout);
             fclose(fout);
+
+            if (written == size) {
+                found_bin = true;
+            }
         }
     }
 
-    return 0;
+    if (found_bin != false) {
+        return 0;
+    } else {
+        return -1;
+    }
 }
 
 /*
@@ -171,11 +187,14 @@ int main(int argc, char **argv) {
                 return extract(argv[2]);
             } else {
                 fprintf(stderr, "Usage\n");
+                return -1;
             }
         } else if (strcmp("merge", argv[1]) == 0) {
-            // TODO
+            fprintf(stderr, "Not implemented yet\n");
+            return -1;
         } else if (strcmp("verify", argv[1]) == 0) {
-            // TODO
+            fprintf(stderr, "Not implemented yet\n");
+            return -1;
         } else {
             fprintf(stderr, "Usage\n");
             return -1;
