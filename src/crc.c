@@ -1,6 +1,5 @@
 
 #include "crc.h"
-#include "string.h"
 
 /******************************************************************************
 *                                                                             *
@@ -51,7 +50,7 @@ static uint32_t crctable[256] =
 };
 
 /* Modified CRC16-AUTOSAR, CRC-16/CCIT-FALSE so that the internal CRC is a 32-bit variable */
-uint32_t crc_ccitt32 (uint8_t *data, uint32_t length, uint16_t initial_value, uint16_t final_xor)
+uint32_t crc_ccitt32 (uint8_t *data, uint32_t length, uint32_t initial_value, uint32_t final_xor)
 {
     uint32_t i;
     uint32_t crc = initial_value;
@@ -66,7 +65,6 @@ uint32_t crc_ccitt32 (uint8_t *data, uint32_t length, uint16_t initial_value, ui
 
 uint8_t verify_checksum(uint8_t *data, uint32_t length) {
     uint32_t calculated = crc_ccitt32(data, length - 4, 0, 0);
-    /* uint32_t read = (data[length - 1] << 24) | (data[length - 2] << 16) | (data[length - 3] << 8) | (data[length - 4] << 0); */
     uint32_t read = 0;
     memcpy(&read, data + (length - 4), 4);
 
