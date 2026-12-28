@@ -21,6 +21,7 @@ uint8_t * file_as_bytes(char *fin, uint32_t *len);
 uint8_t * file_as_bytes(char *fin, uint32_t *len) {
     uint8_t *buffer = NULL;
     FILE *f = fopen(fin, "rb");
+    int result = EOF;
 
     if (f == NULL) {
         *len = 0;
@@ -30,9 +31,23 @@ uint8_t * file_as_bytes(char *fin, uint32_t *len) {
             fprintf(stderr, "[ERROR]: %d\n", errno);
         }
     } else {
-        fseek(f, 0, SEEK_END);
-        *len = (uint32_t) ftell(f);
-        rewind(f);
+        result = fseek(f, 0, SEEK_END);
+
+        if (result == 0) {
+            long tell = ftell(f);
+            if (tell > 0 ) {
+                *len = (uint32_t) tell;
+                rewind(f);
+            } else {
+                result = EOF;
+            }
+        }
+
+        if (result == 0) {
+            fprintf(stderr, "Failed to read: %s\n", fin);
+            *len = 0;
+            return buffer;
+        }
 
         buffer = (uint8_t *) malloc(*len * sizeof(uint8_t));
 
@@ -45,7 +60,12 @@ uint8_t * file_as_bytes(char *fin, uint32_t *len) {
             }
         }
 
-        fread(buffer, 1, *len, f);
+        size_t read = fread(buffer, 1, *len, f);
+        if (read != *len) {
+                fprintf(stderr, "[ERROR]: Failed to read file\n");
+                *len = 0;
+                buffer = NULL;
+        }
         fclose(f);
     }
 
@@ -136,11 +156,13 @@ int extract(char *fin) {
             printf("[INFO]: Size:   0x%04" PRIX32 "\n", size);
 
             xor(sysbin, buffer, size);
-            size_t written = fwrite(buffer, size, 1, fout);
-            fclose(fout);
+            size_t written = fwrite(buffer, 1, size, fout);
+            int closed = fclose(fout);
 
-            if (written == size) {
+            if ((written == size) && (closed == 0)) {
                 found_bin = true;
+            } else {
+                fprintf(stderr, "[ERROR]: Failed to write sys.bin\n");
             }
         }
     }
