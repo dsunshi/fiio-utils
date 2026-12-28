@@ -12,6 +12,9 @@
 *     Poly    : 0x1021                                                        *
 *     Reverse : False                                                         *
 *                                                                             *
+*  Generated using:                                                           *
+*  https://github.com/dsunshi/crc-table-generator/                            *
+*                                                                             *
 ******************************************************************************/
 static uint32_t crctable[256] =
 {
