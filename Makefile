@@ -5,8 +5,8 @@ BUILD_DIR = out
 
 all: $(BUILD_DIR)/main
 
-$(BUILD_DIR)/main: src/main.c | $(BUILD_DIR)
-	$(CC) -o $@ $< $(C_FLAGS) 
+$(BUILD_DIR)/main: src/main.c src/crc.c | $(BUILD_DIR)
+	$(CC) -o $@ $^ $(C_FLAGS) 
 
 $(BUILD_DIR):
 	mkdir -p $@
