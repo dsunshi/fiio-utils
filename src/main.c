@@ -1,13 +1,81 @@
 
 #include "stdio.h"
+#include "errno.h"
+#include "stdlib.h"
+#include "string.h"
 #include "crc.h"
+#include "xor.h"
 
-int main(int argc, char **args) {
-        (void) argc;
-        (void) args;
+unsigned char * file_as_bytes(char *fin, unsigned int *len);
 
-        unsigned char data[4] = {0x01, 0x00, 0x06, 0x81};
-    
-        printf("CRC: 0x%08X\n", crc_ccitt32(data, 4, 0x00, 0x00));
+unsigned char * file_as_bytes(char *fin, unsigned int *len) {
+    unsigned char *buffer = NULL;
+    FILE *f = fopen(fin, "rb");
+
+    if (f == NULL) {
+        *len = 0;
+        fprintf(stderr, "Failed to read: %s\n", fin);
+
+        if (errno != 0) {
+            fprintf(stderr, "[ERROR]: %d", errno);
+        }
+    } else {
+        fseek(f, 0, SEEK_END);
+        *len = (unsigned int) ftell(f);
+        rewind(f);
+
+        buffer = (unsigned char *) malloc(*len * sizeof(unsigned char));
+
+        if (buffer == NULL) {
+            *len = 0;
+            fprintf(stderr, "Failed to read: %s\n", fin);
+
+            if (errno != 0) {
+                fprintf(stderr, "[ERROR]: %d", errno);
+            }
+        }
+
+        fread(buffer, 1, *len, f);
+        fclose(f);
+    }
+
+    return buffer;
+}
+
+void extract(char *fin) {
+    unsigned int len = 0;
+    unsigned char *firmware = file_as_bytes(fin, &len);
+
+    if (strncmp((char *) firmware, "SFHI", 4) == 0) {
+        printf("[INFO]: Found SFHI header\n");
+    }
+
+    free(firmware);
+}
+/*
+  Usage:
+  extract FILE.fw <- returns SYS.bin
+  merge   FILE.fw SYS.bin <- returns SYS.bin encoded into FILE *with updated checksum*
+  verify  FILE.fw <- Test the checksum
+*/
+int main(int argc, char **argv) {
+
+        if (argc < 2) {
+            // TODO: usage
+            fprintf(stderr, "Usage\n");
+            return -1;
+        }
+
+        if (strcmp("extract", argv[1]) == 0) {
+            extract(argv[2]);
+        } else if (strcmp("merge", argv[1]) == 0) {
+            // TODO
+        } else if (strcmp("verify", argv[1]) == 0) {
+            // TODO
+        } else {
+            fprintf(stderr, "Usage\n");
+            return -1;
+        }
+
         return 0;
 }
