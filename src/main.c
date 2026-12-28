@@ -62,22 +62,26 @@ Known Fiio X5 II values:
 | 2.1     | 0xFD759C32 |
 */
 void extract(char *fin) {
-    uint8_t recognized = 1;
+    bool recognized = true;
     uint32_t length = 0;
     uint8_t *firmware = file_as_bytes(fin, &length);
     uint32_t num_files = 0;
+
+    if ((firmware == NULL) || (length == 0)) {
+        recognized = false;
+    }
 
     // TODO check that len is long enough
     if (strncmp((char *) firmware, "SFHI", 4) == 0) {
         printf("[INFO]: Found SFHI header\n");
     } else {
-        recognized = 0;
+        recognized = false;
     }
 
     if (strncmp((char *) (firmware + 0x30), "x5ii", 4) == 0) {
         printf("[INFO]: Detected Model: Fiio X5 II\n");
     } else {
-        recognized = 0;
+        recognized = false;
     }
 
     if (recognized != 0) {
@@ -85,40 +89,41 @@ void extract(char *fin) {
             printf("[INFO]: Detected valid checksum\n");
         } else {
             fprintf(stderr, "[ERROR]: Invalid checksum\n");
-            recognized = 0;
+            recognized = false;
         }
     } else {
        fprintf(stderr, "[ERROR]: Unrecognized file\n");
-       recognized = 0;
+       recognized = false;
     }
 
-    memcpy(&num_files, firmware + FILE_COUNT_OFFSET, 4);
-    
-    for (uint32_t i = 0; i < num_files; i++) {
-        char *entry = (char *) (firmware + (FILE_TABLE_OFFSET + i * BYTES_PER_FILE));
-        uint32_t sector = 0;
-        uint32_t size   = 0;
+    if (recognized != false) {
+        memcpy(&num_files, firmware + FILE_COUNT_OFFSET, 4);
 
-        strncpy(filename, entry, PATH_SIZE);
-        memcpy(&sector,   entry + PATH_SIZE,     4);
-        memcpy(&size,     entry + PATH_SIZE + 4, 4);
+        for (uint32_t i = 0; i < num_files; i++) {
+            char *entry = (char *) (firmware + (FILE_TABLE_OFFSET + i * BYTES_PER_FILE));
+            uint32_t sector = 0;
+            uint32_t size   = 0;
 
-        if (strncmp(filename, "sys.bin", strlen("sys.bin")) == 0) {
-            uint8_t *sysbin = (firmware + (sector * SECTOR_SIZE));
-            uint8_t *buffer = (uint8_t *) malloc(size * sizeof(uint8_t));
+            strncpy(filename, entry, PATH_SIZE);
+            memcpy(&sector,   entry + PATH_SIZE,     4);
+            memcpy(&size,     entry + PATH_SIZE + 4, 4);
 
-            printf("[INFO]: Found sys.bin\n");
-            printf("[INFO]: Sector: 0x%04" PRIX32 "\n", sector);
-            printf("[INFO]: Size:   0x%04" PRIX32 "\n", size);
-            
-            xor(sysbin, buffer, size);
-            FILE *fout;
-            fout = fopen("sys.bin","wb");
-            fwrite(buffer, size, 1, fout);
-            fclose(fout);
+            if (strncmp(filename, "sys.bin", strlen("sys.bin")) == 0) {
+                uint8_t *sysbin = (firmware + (sector * SECTOR_SIZE));
+                uint8_t *buffer = (uint8_t *) malloc(size * sizeof(uint8_t));
+
+                printf("[INFO]: Found sys.bin\n");
+                printf("[INFO]: Sector: 0x%04" PRIX32 "\n", sector);
+                printf("[INFO]: Size:   0x%04" PRIX32 "\n", size);
+
+                xor(sysbin, buffer, size);
+                FILE *fout;
+                fout = fopen("sys.bin","wb");
+                fwrite(buffer, size, 1, fout);
+                fclose(fout);
+            }
         }
     }
-   
 }
 
 /*
@@ -152,7 +157,11 @@ int main(int argc, char **argv) {
         }
 
         if (strcmp("extract", argv[1]) == 0) {
-            extract(argv[2]);
+            if (argc == 3) {
+                extract(argv[2]);
+            } else {
+                fprintf(stderr, "Usage\n");
+            }
         } else if (strcmp("merge", argv[1]) == 0) {
             // TODO
         } else if (strcmp("verify", argv[1]) == 0) {
