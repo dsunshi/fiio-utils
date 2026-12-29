@@ -10,6 +10,8 @@ TARGET      = $(BUILD_DIR)/$(PRJ_NAME)
 
 all: $(TARGET)
 
+doc: $(BUILD_DIR)/README.html
+
 $(TARGET): $(SOURCES) $(HEADERS) | $(BUILD_DIR)
 	$(CC) -o $@ $(SOURCES) $(C_FLAGS)
 
@@ -18,6 +20,9 @@ $(BUILD_DIR):
 
 install: all
 	install $(TARGET) $(INSTALL_DIR)
+
+$(BUILD_DIR)/README.html: README.md
+	pandoc -f gfm $< -o $@
 
 .PHONY: clean
 clean:
