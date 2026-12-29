@@ -6,10 +6,10 @@
 This project aims to provide tools that will allow users to create their own firmware for the Fiio X5 II.
 
 *Current Status / Capabilities*
-- [x] Checksum validation of `.fw` files
-- [x] Extract decoded firmware
-- [ ] Ability to create a valid `.fw` file from a custom `sys.bin`
-- [ ] Usability
+ - [x] Checksum validation of `.fw` files
+ - [x] Extract decoded firmware
+ - [ ] Ability to create a valid `.fw` file from a custom `sys.bin`
+ - [ ] Usability
 
 ### Examples
 
@@ -35,7 +35,10 @@ Currently development only supports GNU/Linux. To build the software, run `make`
 make
 ```
 
-This should generate the executable `fiio-util` in the `out/` folder.
+This should generate the executable `fiio-util` in the `out/` folder. You can also install `fiio-util`:
+```bash
+sudo make install
+```
 
 ## Checksum
 
@@ -57,8 +60,10 @@ This files has been encoded with a repeating pattern that is XOR'd with the orig
 
 This creates something similar to a XOR swap:
 
+```txt
 ENCODED.bin XOR key -> DECODED.bin
 DECODED.bin XOR key -> ENCODED.bin
+```
 
 ### Key Details
 
@@ -73,9 +78,9 @@ Here is an overview of the discovered `.fw` features:
 
 | Offset       | Contents                                           |
 |--------------|----------------------------------------------------|
-| 0x000        | 'SFHI'                                             |
+| 0x000        | "SFHI"                                             |
 | 0x01c        | Number of files (4 bytes)                          |
-| 0x030        | Model, e.g. 'x5ii'                                 |
+| 0x030        | Model, e.g. "x5ii"                                 |
 | 0x800        | File table: 64 bytes per file                      |
 | ...          | File data. Each file starts on a 512-byte boundary |
 | Last 4 bytes | Checksum (see section above)                       |
@@ -95,8 +100,10 @@ The quick and dirty summary is:
 1. The input `.fw` file is not encrypted itself since names like "sys.bin" appear in plain-text
 2. `sys.bin` itself was unlikely to be encrypted since it contained repeated blocks of information (cryptography no-no)
 3. The repeating numbers where regularly (and predominantly) prime numbers
-This is the main issue with the XOR encoding since any zeros reveal the key byte directly since: (k XOR 0 = k)
-4. Trying XOR with prime numbers the first bytes of `sys.bin` revealed valid MIPS instructions:
+
+*Note:* This is the main issue with the XOR encoding since any zeros reveal the key byte directly since: (k XOR 0 = k)
+
+4. Trying XOR with prime numbers on the first bytes of `sys.bin` revealed valid MIPS instructions:
 ```asm
 lui   ra,    0x8000
 addiu ra, ra 0x1000
