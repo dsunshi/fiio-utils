@@ -1,5 +1,9 @@
+<div align="center">
 
 # Fiio Tools
+##### “If I have seen further it is by standing on the shoulders of giants”
+<br />
+</div>
 
 ## Getting Started
 
