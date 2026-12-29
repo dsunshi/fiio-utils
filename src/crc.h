@@ -1,3 +1,4 @@
+/* fiio-utils - v0.0.1 - Public Domain - https://github.com/dsunshi/fiio-utils */
 
 #ifndef CRC_H
 #define CRC_H

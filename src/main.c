@@ -1,3 +1,4 @@
+/* fiio-utils - v0.0.1 - Public Domain - https://github.com/dsunshi/fiio-utils */
 
 #include "stdio.h"
 #include "stdint.h"

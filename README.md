@@ -108,3 +108,14 @@ The quick and dirty summary is:
 lui   ra,    0x8000
 addiu ra, ra 0x1000
 ```
+
+# License
+
+Licensed under either of
+
+- Unlicense ([UNLICENSE](UNLICENSE) or
+  https://unlicense.org/)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or
+  https://opensource.org/licenses/MIT)
+
+at your option.
