@@ -12,8 +12,15 @@ This project aims to provide tools that will allow users to create their own fir
 *Current Status / Capabilities*
  - [x] Checksum validation of `.fw` files
  - [x] Extract decoded firmware
+ - [x] Flash modified `sys.bin`
  - [ ] Ability to create a valid `.fw` file from a custom `sys.bin`
  - [ ] Usability
+
+## Build Environment
+
+The only tested compiler to generate a custom `sys.bin` is the igenic-mips-gcc4.12, available: 
+ - GitHub: [OpenNoh/ingenic-mipseltools-gcc412-glibc261](https://github.com/OpenNoah/ingenic-mipseltools-gcc412-glibc261)
+ - GitHub: [retrofw](https://github.com/retrofw/kernel/releases)
 
 ### Examples
 
