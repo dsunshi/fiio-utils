@@ -97,7 +97,8 @@ int extract(char *fin) {
     }
 
     if (verify_checksum(firmware, length) != false) {
-        printf("[INFO]: Detected valid checksum\n");
+        uint32_t checksum = get_checksum(firmware, length);
+        printf("[INFO]: Detected valid checksum: 0x%04" PRIX32 "\n", checksum);
     } else {
         fprintf(stderr, "[ERROR]: Invalid checksum\n");
         return -1;
