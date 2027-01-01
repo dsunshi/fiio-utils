@@ -69,16 +69,18 @@ uint32_t crc_ccitt32 (uint8_t *data, uint32_t length, uint32_t initial_value, ui
 
 uint32_t get_checksum(uint8_t *data, uint32_t length) {
     uint32_t checksum = 0;
-    if (length > 4) {
-        memcpy(&checksum, data + (length - 4), 4);
+
+    if (length > CHECKSUM_SIZE) {
+        memcpy(&checksum, data + (length - CHECKSUM_SIZE), CHECKSUM_SIZE);
     } else {
         /* attempt to read 0 or less bytes */
     }
+
     return checksum;
 }
 
 bool verify_checksum(uint8_t *data, uint32_t length) {
-    uint32_t calculated = crc_ccitt32(data, length - 4, 0, 0);
+    uint32_t calculated = crc_ccitt32(data, length - CHECKSUM_SIZE, 0, 0);
     uint32_t read = get_checksum(data, length);
 
     return (read == calculated);

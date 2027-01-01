@@ -2,7 +2,7 @@
 CC          = gcc
 C_FLAGS     = -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wformat=2
 BUILD_DIR   = out
-SOURCES     = src/main.c src/crc.c src/xor.c
+SOURCES     = src/main.c src/crc.c src/xor.c src/filesystem.c
 HEADERS     = $(wildcard src/*.h)
 PRJ_NAME    = fiio-util
 INSTALL_DIR = /usr/local/bin

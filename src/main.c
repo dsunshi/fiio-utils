@@ -1,19 +1,9 @@
 /* fiio-utils - v0.0.1 - Public Domain - https://github.com/dsunshi/fiio-utils */
 
-#include "stdio.h"
-#include "stdint.h"
-#include "inttypes.h"
-#include "errno.h"
-#include "stdlib.h"
-#include "string.h"
 #include "crc.h"
 #include "xor.h"
-
-#define FILE_COUNT_OFFSET  (0x001C)
-#define FILE_TABLE_OFFSET  (0x0800)
-#define BYTES_PER_FILE     (64)
-#define PATH_SIZE          (56)
-#define SECTOR_SIZE        (512)
+#include "fiio.h"
+#include "filesystem.h"
 
 char filename[PATH_SIZE];
 
@@ -114,6 +104,9 @@ int extract(char *fin) {
         fprintf(stderr, "[ERROR]: Parse or file error\n");
         return -1;
     }
+
+    FileTable *ft = read_file_table(firmware, length);
+    print_FileTable(ft);
 
     for (uint32_t i = 0; i < num_files; i++) {
         char *entry = (char *) (firmware + (FILE_TABLE_OFFSET + i * BYTES_PER_FILE));
