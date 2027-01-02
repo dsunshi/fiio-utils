@@ -168,23 +168,21 @@ static void basepath(char *path, char *folder) {
 
   for (; index >= 0; index--) {
     if (path[index] == '/') {
-      break;
+      strncpy(folder, path, (size_t) index);
+      folder[index] = 0x00;
+      return;
     }
   }
 
-  if (index == 0) {
-    strncpy(folder, ".", 2);
-  } else {
-      strncpy(folder, path, (size_t) index);
-  }
+strncpy(folder, ".", 2);
 }
 
 void write_entry(uint8_t *firmware, Entry *entry, char *base) {
   size_t base_len = strlen(base);
   uint32_t offset = ((uint64_t)entry->sector) * SECTOR_SIZE;
 
-  char *full_path = (char *)malloc(sizeof(char) * (base_len + PATH_SIZE));
-  char *folder_path = (char *)malloc(sizeof(char) * (base_len + PATH_SIZE));
+  char *full_path   = (char *)malloc(sizeof(char) * (base_len + PATH_SIZE + 1));
+  char *folder_path = (char *)malloc(sizeof(char) * (base_len + PATH_SIZE + 1));
 
   strncpy(full_path, base, base_len);
   strcat(full_path, "/");
@@ -192,7 +190,6 @@ void write_entry(uint8_t *firmware, Entry *entry, char *base) {
 
   basepath(full_path, folder_path);
   
-  printf("folderpath: %s\n", folder_path);
   mkdir_p(folder_path);
 
   uint8_t *fout = (firmware + offset);
@@ -206,6 +203,7 @@ void write_entry(uint8_t *firmware, Entry *entry, char *base) {
   f = fopen(full_path, "wb");
   if (f == NULL) {
       fprintf(stderr, "[ERROR]: Failed to open '%s' for writing\n", full_path);
+      /* fprintf(stderr, "[ERROR]: errno '%s' for writing\n", strerror(errno)); */
     return;
   }
 
@@ -221,7 +219,7 @@ void write_entry(uint8_t *firmware, Entry *entry, char *base) {
     if ((written == entry->size) && (closed == 0)) {
         /* Everything was okay */
     } else {
-        fprintf(stderr, "[ERROR]: Failed to write sys.bin\n");
+        fprintf(stderr, "[ERROR]: Failed to write %s\n", full_path);
     }
 
     free(buffer);
