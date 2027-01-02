@@ -1,10 +1,11 @@
 /* fiio-utils - v0.0.1 - Public Domain - https://github.com/dsunshi/fiio-utils */
 
 #include "filesystem.h"
+#include "fiio.h"
 
-static Entry *create_entry(void);
+static Entry     *create_entry(void);
 static FileTable *create_table(uint32_t size);
-static void read_entry(uint8_t *fw, Entry *entry, size_t index);
+static void       read_entry(uint8_t *fw, Entry *entry, size_t index);
 
 static Entry *create_entry(void) {
     Entry *e = NULL;
@@ -53,6 +54,12 @@ static void read_entry(uint8_t *fw, Entry *entry, size_t index) {
     memcpy(&(entry->sector), fw_entry + PATH_SIZE,  PATH_SECTOR_SIZE);
     memcpy(&(entry->size),   fw_entry + PATH_SIZE + PATH_SECTOR_SIZE, PATH_SIZE_SIZE);
 
+    for (size_t i = 0; i < PATH_SIZE; i++) {
+      if (entry->path[i] == '\\') {
+          entry->path[i] = '/';
+      }        
+    }      
+
     if (strncmp(entry->path, "sys.bin", PATH_SIZE) == 0) {
       entry->encoded = true;
     } else {
@@ -86,8 +93,23 @@ FileTable *read_file_table(uint8_t *fw, uint32_t length) {
     return ft;
 }
 
+void folder(char *path) {
+    int i = PATH_SIZE - 1;
+    char folder[PATH_SIZE] = {0x00};
+    for (; i >= 0; i--) {
+        if (path[i] == '/') { break; }
+    }
+    if (i <= 0) {
+      printf("Directory: .\n");
+    } else {
+        strncpy(folder, path, i);
+        printf("Dircetro: %s\n", folder);
+    }
+}  
+
 void print_FileTable(FileTable *ft) {
     for (uint32_t i = 0; i < ft->size; i++) {
         printf("Path: %s\n", ft->entries[i]->path);
+        folder(ft->entries[i]->path);
     }
 }  
