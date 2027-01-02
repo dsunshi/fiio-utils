@@ -3,10 +3,12 @@
 #include "filesystem.h"
 #include "fiio.h"
 #include "crc.h"
+#include "mkdir_p.h"
+#include <stdint.h>
 
 static Entry *create_entry(void);
 static FileTable *create_table(uint32_t size);
-static void read_entry(uint8_t *fw, Entry *entry, size_t index);
+static void read_entry(uint8_t *fw, uint32_t length, Entry *entry, size_t index);
 static uint8_t * file_as_bytes(char *fin, uint32_t *len);
 
 static uint8_t * file_as_bytes(char *fin, uint32_t *len) {
@@ -184,16 +186,14 @@ void write_entry(uint8_t *firmware, Entry *entry, char *base) {
   char *full_path = (char *)malloc(sizeof(char) * (base_len + PATH_SIZE));
   char *folder_path = (char *)malloc(sizeof(char) * (base_len + PATH_SIZE));
 
-  struct stat st = {0};
-
   strncpy(full_path, base, base_len);
+  strcat(full_path, "/");
   strcat(full_path, entry->path);
 
   basepath(full_path, folder_path);
-
-  if (stat(folder_path, &st) == -1) {
-    mkdir(folder_path, 0755);
-  }
+  
+  printf("folderpath: %s\n", folder_path);
+  mkdir_p(folder_path);
 
   uint8_t *fout = (firmware + offset);
   uint8_t *buffer = (uint8_t *)malloc(entry->size * sizeof(uint8_t));
@@ -205,7 +205,7 @@ void write_entry(uint8_t *firmware, Entry *entry, char *base) {
   FILE *f;
   f = fopen(full_path, "wb");
   if (f == NULL) {
-    fprintf(stderr, "[ERROR]: Failed to open sys.bin for writing\n");
+      fprintf(stderr, "[ERROR]: Failed to open '%s' for writing\n", full_path);
     return;
   }
 
