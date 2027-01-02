@@ -1,16 +1,15 @@
 /*
- Gist:  https://gist.github.com/JonathonReinhart/8c0d90191c38af2dcadb102c4e202950
+ Gist: https://gist.github.com/JonathonReinhart/8c0d90191c38af2dcadb102c4e202950
  Author: https://gist.github.com/JonathonReinhart
 */
 
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>   /* mkdir(2) */
-#include <errno.h>
+#include <sys/stat.h> /* mkdir(2) */
 
 /* Make a directory; already existing dir okay */
-static int maybe_mkdir(const char* path, mode_t mode)
-{
+static int maybe_mkdir(const char *path, mode_t mode) {
     struct stat st;
     errno = 0;
 
@@ -36,11 +35,10 @@ static int maybe_mkdir(const char* path, mode_t mode)
     return 0;
 }
 
-int mkdir_p(const char *path)
-{
+int mkdir_p(const char *path) {
     /* Adapted from http://stackoverflow.com/a/2336245/119527 */
     char *_path = NULL;
-    char *p; 
+    char *p;
     int result = -1;
     mode_t mode = 0777;
 
@@ -62,7 +60,7 @@ int mkdir_p(const char *path)
 
             *p = '/';
         }
-    }   
+    }
 
     if (maybe_mkdir(_path, mode) != 0)
         goto out;

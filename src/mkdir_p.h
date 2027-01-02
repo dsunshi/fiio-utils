@@ -3,4 +3,4 @@
 
 int mkdir_p(const char *path);
 
-#endif /* MKDIR_P_H */
+#endif
