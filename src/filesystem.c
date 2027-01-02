@@ -1,13 +1,67 @@
-/* fiio-utils - v0.0.1 - Public Domain - https://github.com/dsunshi/fiio-utils
- */
+/* fiio-utils - v0.0.1 - Public Domain - https://github.com/dsunshi/fiio-utils */
 
 #include "filesystem.h"
 #include "fiio.h"
-#include <stdint.h>
+#include "crc.h"
 
 static Entry *create_entry(void);
 static FileTable *create_table(uint32_t size);
 static void read_entry(uint8_t *fw, Entry *entry, size_t index);
+static uint8_t * file_as_bytes(char *fin, uint32_t *len);
+
+static uint8_t * file_as_bytes(char *fin, uint32_t *len) {
+    uint8_t *buffer = NULL;
+    FILE *f = fopen(fin, "rb");
+    int result = EOF;
+
+    if (f == NULL) {
+        *len = 0;
+        fprintf(stderr, "Failed to read: %s\n", fin);
+
+        if (errno != 0) {
+            fprintf(stderr, "[ERROR]: %d\n", errno);
+        }
+    } else {
+        result = fseek(f, 0, SEEK_END);
+
+        if (result == 0) {
+            long tell = ftell(f);
+            if (tell > 0 ) {
+                *len = (uint32_t) tell;
+                rewind(f);
+            } else {
+                result = EOF;
+            }
+        }
+
+        if (result != 0) {
+            fprintf(stderr, "Failed to read: %s\n", fin);
+        } else {
+            buffer = (uint8_t *) malloc(*len * sizeof(uint8_t));
+
+            if (buffer == NULL) {
+                *len = 0;
+                fprintf(stderr, "Failed to read: %s\n", fin);
+
+                if (errno != 0) {
+                    fprintf(stderr, "[ERROR]: %d\n", errno);
+                }
+            }
+
+            size_t read = fread(buffer, 1, *len, f);
+            if (read != *len) {
+                    fprintf(stderr, "[ERROR]: Failed to read file\n");
+                    *len = 0;
+                    free(buffer);
+                    buffer = NULL;
+            }
+
+            fclose(f);
+        }
+    }
+
+    return buffer;
+}
 
 static Entry *create_entry(void) {
   Entry *e = NULL;
@@ -48,7 +102,7 @@ static FileTable *create_table(uint32_t size) {
   return ft;
 }
 
-static void read_entry(uint8_t *fw, Entry *entry, size_t index) {
+static void read_entry(uint8_t *fw, uint32_t length, Entry *entry, size_t index) {
   // TODO: what to check if index is safe?
   char *fw_entry = (char *)(fw + (FILE_TABLE_OFFSET + index * BYTES_PER_FILE));
   uint32_t offset;
@@ -58,19 +112,21 @@ static void read_entry(uint8_t *fw, Entry *entry, size_t index) {
   memcpy(&(entry->size), fw_entry + PATH_SIZE + PATH_SECTOR_SIZE,
          PATH_SIZE_SIZE);
 
-  offset = ((uint64_t)entry->sector) * SECTOR_SIZE;
+  offset = ((uint64_t) entry->sector) * SECTOR_SIZE;
 
-  if ((offset + entry->size) > (entry->size - 4)) {
+  if ((offset + entry->size) > (length - 4)) {
     fprintf(stderr, "[ERROR]: Failed to read: %s\n", entry->path);
     return;
   }
 
+  /* Fix the path slash */
   for (size_t i = 0; i < PATH_SIZE; i++) {
     if (entry->path[i] == '\\') {
       entry->path[i] = '/';
     }
   }
 
+  /* Mark sys.bin as being the sole encoded item */
   if (strncmp(entry->path, "sys.bin", PATH_SIZE) == 0) {
     entry->encoded = true;
   } else {
@@ -96,7 +152,7 @@ FileTable *read_file_table(uint8_t *fw, uint32_t length) {
 
   if (ft != NULL) {
     for (uint32_t i = 0; i < count; i++) {
-      read_entry(fw, ft->entries[i], i);
+        read_entry(fw, length, ft->entries[i], i);
     }
   } else {
   }
@@ -169,5 +225,44 @@ void write_entry(uint8_t *firmware, Entry *entry, char *base) {
     }
 
     free(buffer);
+    free(full_path);
+    free(folder_path);
 }
 
+int unpack(char *fin, char *path) {
+    uint32_t length = 0;
+    uint8_t *firmware = file_as_bytes(fin, &length);
+
+    if ((firmware == NULL) || (length == 0) || (length < (FILE_TABLE_OFFSET + 4))) {
+        fprintf(stderr, "[ERROR]: Failed to open file: %s\n", fin);
+        return -1;
+    }
+
+    if (strncmp((char *) firmware, "SFHI", 4) == 0) {
+        printf("[INFO]: Found SFHI header\n");
+    } else {
+        return -1;
+    }
+
+    if (strncmp((char *) (firmware + 0x30), "x5ii", 4) == 0) {
+        printf("[INFO]: Detected Model: Fiio X5 II\n");
+    } else {
+        return -1;
+    }
+
+    if (verify_checksum(firmware, length) != false) {
+        uint32_t checksum = get_checksum(firmware, length);
+        printf("[INFO]: Detected valid checksum: 0x%04" PRIX32 "\n", checksum);
+    } else {
+        fprintf(stderr, "[ERROR]: Invalid checksum\n");
+        return -1;
+    }
+
+    FileTable *ft = read_file_table(firmware, length);
+
+    for (uint32_t i = 0; i < ft->size; i++) {
+        write_entry(firmware, ft->entries[i], path);
+    }      
+
+    return 0;
+}  

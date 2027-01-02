@@ -21,8 +21,8 @@ typedef struct {
     uint32_t size;
 } FileTable;
 
-void print_FileTable(FileTable *ft);
 FileTable *read_file_table(uint8_t *fw, uint32_t length);
+int unpack(char *fin, char *path);
 
 #endif
 
