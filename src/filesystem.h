@@ -4,6 +4,9 @@
 #define FILESYSTEM_H
 
 #include "fiio.h"
+#include "sys/types.h"
+#include "sys/stat.h"
+#include "unistd.h"
 
 typedef struct {
     char     path[PATH_SIZE];

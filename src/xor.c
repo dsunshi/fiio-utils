@@ -31,6 +31,6 @@ static uint8_t xortable[NUM_PRIMES] =
 
 void xor(uint8_t *src, uint8_t *dst, uint32_t length) {
     for (uint32_t i = 0; i < length; i++) {
-        dst[i] = src[i] ^ xortable[i % NUM_PRIMES]; 
+        dst[i] = src[i] ^ xortable[i % NUM_PRIMES];
     }
 }

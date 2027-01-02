@@ -63,7 +63,7 @@ uint32_t crc_ccitt32 (uint8_t *data, uint32_t length, uint32_t initial_value, ui
     {
         crc = (crc << 8) ^ crctable[((crc >> 8) ^ data[i]) & 0xFF];
     }
-    
+
     return crc ^ final_xor;
 }
 
