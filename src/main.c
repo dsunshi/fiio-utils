@@ -105,8 +105,8 @@ int extract(char *fin) {
         return -1;
     }
 
-    FileTable *ft = read_file_table(firmware, length);
-    print_FileTable(ft);
+    /* FileTable *ft = read_file_table(firmware, length); */
+    /* print_FileTable(ft); */
 
     for (uint32_t i = 0; i < num_files; i++) {
         char *entry = (char *) (firmware + (FILE_TABLE_OFFSET + i * BYTES_PER_FILE));

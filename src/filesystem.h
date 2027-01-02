@@ -4,6 +4,7 @@
 #define FILESYSTEM_H
 
 #include "fiio.h"
+#include "xor.h"
 #include "sys/types.h"
 #include "sys/stat.h"
 #include "unistd.h"
