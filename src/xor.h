@@ -3,10 +3,10 @@
 #ifndef XOR_H
 #define XOR_H
 
-#include "stdint.h"
+#include "fiio.h"
 
-void xor(uint8_t *src, uint8_t *dst, uint32_t length);
+#define NUM_PRIMES (172)
+
+void xor (uint8_t *src, uint8_t *dst, uint32_t length);
 
 #endif
-
-

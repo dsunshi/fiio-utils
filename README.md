@@ -11,7 +11,7 @@ This project aims to provide tools that will allow users to create their own fir
 
 *Current Status / Capabilities*
  - [x] Checksum validation of `.fw` files
- - [x] Extract decoded firmware
+ - [x] Unpack decoded firmware
  - [x] Flash modified `sys.bin`
  - [ ] Ability to create a valid `.fw` file from a custom `sys.bin`
  - [ ] Usability
@@ -24,13 +24,15 @@ The only tested compiler to generate a custom `sys.bin` is the igenic-mips-gcc4.
 
 ### Examples
 
-Currently the only supported feature is to extract a decoded `sys.bin`.
+#### unpack
+Currently the only supported feature is to unpack a `.fw` file:
 ```bash
-fiio-util extract FILE.fw
+fiio-util unpack FILE.fw OUT/
 ```
-This will save `sys.bin` to the current working directory.
+This will unpack all of the `.fw` file contents into `OUT/`. (any subdirectories are created automatically).
+`sys.bin` is also automatically decoded when saving to the `OUT/` folder.
 
-*Note*: Before extracting `extract` will check:
+*Note*: Before unpacking `unpack` will check:
 1. String "SFHI" is present in the initial bytes of the `.fw` file
 2. The string "x5ii" is also present
 3. The checksum of the `.fw` file is valid
